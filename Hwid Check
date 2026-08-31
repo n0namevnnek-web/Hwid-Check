@@ -1,0 +1,29 @@
+local function getRealHWID()
+    -- 1) Executor API (preferred)
+    if gethwid then
+        local ok, value = pcall(gethwid)
+        if ok and value and tostring(value) ~= "" then
+            return tostring(value)
+        end
+    end
+
+    -- 2) Fallback: Roblox ClientId
+    local ok, value = pcall(function()
+        return game:GetService("RbxAnalyticsService"):GetClientId()
+    end)
+    if ok and value and tostring(value) ~= "" then
+        return tostring(value)
+    end
+
+    return "unknown"
+end
+
+local hwid = getRealHWID()
+print("HWID:", hwid)
+
+-- Copy to clipboard (if the executor supports it)
+local setclip = setclipboard or toclipboard
+if setclip then
+    pcall(setclip, hwid)
+    print("HWID copied to clipboard")
+end
